@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZEROCRYPT | Cinematic Command Center</title>
+<style>
+:root{
+ --green:#00ff91;
+ --dark:#020704;
+ --panel:#07130c;
+ --border:#155b37;
+ --muted:#83a995;
+ --red:#ff5656;
+ --gold:#ffc45c;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--dark);color:#eafff2;
+ font-family:Consolas,monospace;
+}
+header{
+ padding:20px;background:#06110a;
+ border-bottom:1px solid var(--green);
+}
+.logo{font-size:22px;font-weight:bold;color:var(--green)}
+.sub{font-size:11px;color:var(--muted);margin-top:7px}
+main{max-width:1100px;margin:auto;padding:15px}
+.panel{
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:10px;padding:15px;margin-bottom:15px;
+}
+h2{font-size:14px;color:var(--green)}
+select,input{
+ width:100%;padding:12px;background:#020704;
+ color:var(--green);border:1px solid var(--border);
+ border-radius:6px;margin:7px 0;
+}
+button{
+ padding:11px 14px;margin:4px;
+ color:var(--green);background:#092718;
+ border:1px solid var(--green);
+ border-radius:5px;font-weight:bold;
+}
+button:active{background:#145b36}
+.controls{display:flex;flex-wrap:wrap}
+#terminal{
+ height:390px;overflow-y:auto;background:#000;
+ padding:13px;border:1px solid #16452d;
+ font-size:12px;line-height:1.8;
+ overflow-wrap:anywhere;
+}
+.line{margin:2px 0}
+.green{color:#00ff91}
+.yellow{color:#ffc45c}
+.red{color:#ff5656}
+.blue{color:#7bbdff}
+.muted{color:#789889}
+.progress{
+ height:12px;background:#14251a;
+ border-radius:20px;overflow:hidden;
+ margin:12px 0;
+}
+#bar{
+ height:100%;width:0%;
+ background:var(--green);
+ transition:width .8s linear;
+}
+.stats{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:10px;
+}
+.stat{
+ background:#020a05;border:1px solid var(--border);
+ padding:12px;border-radius:7px;
+}
+.stat span{display:block;color:var(--muted);font-size:10px}
+.stat strong{display:block;color:var(--green);font-size:19px;margin-top:7px}
+#bigStatus{
+ color:var(--green);font-weight:bold;
+ font-size:14px;
+}
+.small{font-size:11px;color:var(--muted)}
+footer{text-align:center;padding:20px;color:#638571;font-size:11px}
+.blink{animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">ALPHAKING ZEROCRYPT</div>
+ <div class="sub">CINEMATIC COMMAND CENTER // V2.0</div>
+ <p class="small">● LOCAL VISUAL SIMULATION ENGINE</p>
+</header>
+
+<main>
+
+<section class="panel">
+ <h2>01 / SELECT YOUR SCENARIO</h2>
+ <select id="scenario">
+  <option value="bank">FICTIONAL BANK SECURITY AUDIT</option>
+  <option value="firewall">FIREWALL DEFENSE OPERATIONS</option>
+  <option value="network">NETWORK INTELLIGENCE CENTER</option>
+  <option value="database">DATABASE SECURITY AUDIT</option>
+  <option value="access">AUTHORIZATION CONTROL CENTER</option>
+ </select>
+
+ <div class="controls">
+  <button onclick="startSimulation()">▶ START 10-MIN SESSION</button>
+  <button onclick="pauseSimulation()">Ⅱ PAUSE</button>
+  <button onclick="resumeSimulation()">▶ RESUME</button>
+  <button onclick="resetSimulation()">↻ RESTART</button>
+  <button onclick="clearLogs()">CLEAR LOGS</button>
+ </div>
+ <p class="small">Each selected scenario runs for 10 minutes.</p>
+</section>
+
+<section class="panel">
+ <h2>02 / LIVE SESSION MONITOR</h2>
+ <div class="stats">
+  <div class="stat"><span>SESSION STATUS</span><strong id="sessionStatus">READY</strong></div>
+  <div class="stat"><span>TIME REMAINING</span><strong id="countdown">10:00</strong></div>
+  <div class="stat"><span>SIMULATION PROGRESS</span><strong id="percent">0%</strong></div>
+  <div class="stat"><span>GENERATED LOGS</span><strong id="logCount">0</strong></div>
+ </div>
+ <div class="progress"><div id="bar"></div></div>
+ <p id="bigStatus">WAITING FOR COMMAND...</p>
+</section>
+
+<section class="panel">
+ <h2>03 / CINEMATIC TERMINAL</h2>
+ <div id="terminal">
+  <div class="line green">ALPHAKING ZEROCRYPT SYSTEM INITIALIZED.</div>
+  <div class="line muted">Select a scenario and start the simulation.</div>
+  <div class="line muted">All activities are fictional training visuals.</div>
+ </div>
+ <p class="small blink">● TERMINAL READY</p>
+</section>
+
+<section class="panel">
+ <h2>04 / CUSTOM TERMINAL MESSAGE</h2>
+ <input id="customMessage" maxlength="180"
+ placeholder="Enter your fictional cinematic message...">
+ <button onclick="sendCustom()">DISPLAY MESSAGE</button>
+</section>
+
+<section class="panel">
+ <h2>05 / SESSION INFORMATION</h2>
+ <p class="small">ENGINE: ZEROCRYPT VISUAL SIMULATOR</p>
+ <p class="small">DURATION: 600 SECONDS</p>
+ <p class="small">ENVIRONMENT: FICTIONAL SANDBOX</p>
+ <p class="small">EXTERNAL SYSTEM ACCESS: DISABLED</p>
+</section>
+
+</main>
+
+<footer>
+ALPHAKING ZEROCRYPT<br>
+WE DON'T COMPETE. WE DOMINATE.
+</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+
+const TOTAL=600;
+let elapsed=0;
+let timer=null;
+let active=false;
+let paused=false;
+let logs=0;
+let scenario="bank";
+let phase=0;
+
+const scripts={
+bank:{
+name:"FICTIONAL BANK SECURITY AUDIT",
+phases:[
+[
+"INITIALIZING FICTIONAL FINANCIAL SECURITY ENVIRONMENT",
+"LOADING TRAINING BANK INTERFACE",
+"STARTING SECURITY AUDIT MODULE",
+"CHECKING SAMPLE SYSTEM CONFIGURATION",
+"ESTABLISHING LOCAL SIMULATION SESSION"
+],
+[
+"REVIEWING SAMPLE AUTHENTICATION POLICIES",
+"CHECKING DEMONSTRATION USER PERMISSIONS",
+"REVIEWING PASSWORD POLICY CONFIGURATION",
+"ANALYZING SAMPLE SESSION MANAGEMENT",
+"VERIFYING TRAINING ACCESS CONTROL RULES"
+],
+[
+"REVIEWING SAMPLE ENCRYPTION SETTINGS",
+"CHECKING DEMONSTRATION DATA PROTECTION",
+"ANALYZING FICTIONAL TRANSACTION LOGS",
+"REVIEWING SAMPLE SECURITY EVENTS",
+"CHECKING TRAINING BACKUP CONFIGURATION"
+],
+[
+"GENERATING FICTIONAL AUDIT FINDINGS",
+"CLASSIFYING TRAINING OBSERVATIONS",
+"PREPARING SECURITY RECOMMENDATIONS",
+"VERIFYING REPORT COMPLETENESS",
+"BUILDING FINAL AUDIT SUMMARY"
+]
+]
+},
+firewall:{
+name:"FIREWALL DEFENSE OPERATIONS",
+phases:[
+[
+"INITIALIZING DEFENSIVE MONITORING",
+"LOADING FICTIONAL FIREWALL DASHBOARD",
+"STARTING TRAFFIC CLASSIFICATION SIMULATION",
+"LOADING SAMPLE DEFENSE POLICIES"
+],
+[
+"OBSERVING SIMULATED NETWORK TRAFFIC",
+"CLASSIFYING TRAINING TRAFFIC PATTERNS",
+"REVIEWING SAMPLE FIREWALL EVENTS",
+"CHECKING DEMONSTRATION DEFENSE RULES",
+"ANALYZING SIMULATED ALERTS"
+],
+[
+"SIMULATING DEFENSIVE RESPONSE",
+"DEMONSTRATING SAMPLE TRAFFIC FILTERING",
+"UPDATING FICTIONAL SECURITY DASHBOARD",
+"RECORDING TRAINING SECURITY EVENTS"
+],
+[
+"REVIEWING DEFENSIVE PERFORMANCE",
+"GENERATING FIREWALL TRAINING REPORT",
+"PREPARING DEFENSE RECOMMENDATIONS",
+"DEFENSE EXERCISE COMPLETED"
+]
+]
+},
+network:{
+name:"NETWORK INTELLIGENCE CENTER",
+phases:[
+[
+"INITIALIZING NETWORK VISUALIZATION",
+"LOADING FICTIONAL NETWORK TOPOLOGY",
+"STARTING NODE MONITORING DISPLAY",
+"PREPARING TRAINING ENVIRONMENT"
+],
+[
+"OBSERVING SIMULATED NETWORK NODES",
+"UPDATING SAMPLE CONNECTION MAP",
+"REVIEWING DEMONSTRATION SERVER STATUS",
+"RECORDING FICTIONAL NETWORK EVENTS",
+"ANALYZING TRAINING NETWORK METRICS"
+],
+[
+"VISUALIZING SAMPLE DATA FLOWS",
+"CHECKING DEMONSTRATION NODE HEALTH",
+"UPDATING NETWORK STATUS DASHBOARD",
+"REVIEWING SIMULATED CONNECTION EVENTS"
+],
+[
+"GENERATING NETWORK INTELLIGENCE REPORT",
+"SUMMARIZING TRAINING OBSERVATIONS",
+"PREPARING FINAL NETWORK STATUS",
+"VISUALIZATION EXERCISE COMPLETED"
+]
+]
+},
+database:{
+name:"DATABASE SECURITY AUDIT",
+phases:[
+[
+"INITIALIZING SAMPLE DATABASE ENVIRONMENT",
+"LOADING FICTIONAL DATABASE DASHBOARD",
+"STARTING READ-ONLY AUDIT DEMONSTRATION",
+"PREPARING SAMPLE RECORDS"
+],
+[
+"REVIEWING SAMPLE DATABASE PERMISSIONS",
+"CHECKING TRAINING ACCOUNT ROLES",
+"ANALYZING DEMONSTRATION AUDIT LOGS",
+"REVIEWING SAMPLE DATA PROTECTION",
+"CHECKING FICTIONAL BACKUP STATUS"
+],
+[
+"REVIEWING SAMPLE ENCRYPTION CONFIGURATION",
+"ANALYZING DATABASE SECURITY OBSERVATIONS",
+"CLASSIFYING TRAINING AUDIT FINDINGS",
+"UPDATING SAMPLE DATABASE REPORT"
+],
+[
+"GENERATING DATABASE AUDIT SUMMARY",
+"PREPARING SECURITY RECOMMENDATIONS",
+"VERIFYING REPORT STATUS",
+"DATABASE AUDIT COMPLETED"
+]
+]
+},
+access:{
+name:"AUTHORIZATION CONTROL CENTER",
+phases:[
+[
+"INITIALIZING AUTHORIZATION DEMONSTRATION",
+"LOADING FICTIONAL IDENTITY SYSTEM",
+"STARTING SAMPLE ACCESS CONTROL CHECK",
+"PREPARING TRAINING USER SESSION"
+],
+[
+"REVIEWING SAMPLE USER IDENTITY",
+"CHECKING DEMONSTRATION ROLE ASSIGNMENTS",
+"REVIEWING TRAINING SESSION POLICIES",
+"VERIFYING SAMPLE AUTHORIZATION RULES"
+],
+[
+"SIMULATING AUTHORIZATION DECISION",
+"DEMONSTRATING ACCESS APPROVAL",
+"RECORDING FICTIONAL SESSION EVENT",
+"UPDATING TRAINING ACCESS DASHBOARD"
+],
+[
+"GENERATING AUTHORIZATION REPORT",
+"REVIEWING ACCESS CONTROL RESULTS",
+"PREPARING FINAL SESSION SUMMARY",
+"AUTHORIZATION DEMONSTRATION COMPLETED"
+]
+]
+}
+};
+
+const endings=[
+["[SYSTEM] TRAINING ENVIRONMENT RESPONSIVE.","green"],
+["[MONITOR] SIMULATED EVENT RECORDED.","blue"],
+["[AUDIT] SAMPLE CONFIGURATION REVIEWED.","yellow"],
+["[ENGINE] VISUALIZATION UPDATED.","green"],
+["[REPORT] TRAINING LOG ENTRY GENERATED.","blue"],
+["[SYSTEM] NO EXTERNAL SYSTEM WAS CONTACTED.","muted"]
+];
+
+function addLog(message,type="green"){
+ const line=document.createElement("div");
+ line.className="line "+type;
+ line.textContent="["+new Date().toLocaleTimeString()+"] "+message;
+ $("terminal").appendChild(line);
+ logs++;
+ if($("terminal").children.length>150){
+  $("terminal").removeChild($("terminal").firstElementChild);
+ }
+ $("terminal").scrollTop=$("terminal").scrollHeight;
+ $("logCount").textContent=logs;
+}
+
+function formatTime(seconds){
+ let m=Math.floor(seconds/60);
+ let s=seconds%60;
+ return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+
+function updateMonitor(){
+ const remaining=TOTAL-elapsed;
+ const pct=Math.min(100,Math.floor(elapsed/TOTAL*100));
+ $("countdown").textContent=formatTime(remaining);
+ $("percent").textContent=pct+"%";
+ $("bar").style.width=pct+"%";
+}
+
+function nextMessage(){
+ const data=scripts[scenario];
+ const phaseIndex=Math.min(3,Math.floor(elapsed/150));
+ const list=data.phases[phaseIndex];
+ phase=phaseIndex;
+
+ if(elapsed%30===0){
+  addLog("----- "+data.name+" / PHASE "+(phaseIndex+1)+" -----","yellow");
+ }
+
+ let message=list[Math.floor(Math.random()*list.length)];
+ addLog(message,Math.random()>.8?"yellow":"green");
+
+ if(Math.random()>.55){
+  const extra=endings[Math.floor(Math.random()*endings.length)];
+  addLog(extra[0],extra[1]);
+ }
+}
+
+function tick(){
+ if(!active||paused)return;
+ elapsed++;
+ updateMonitor();
+
+ if(elapsed%2===0)nextMessage();
+
+ if(elapsed>=TOTAL){
+  finishSimulation();
+ }
+}
+
+function startSimulation(){
+ stopTimer();
+ scenario=$("scenario").value;
+ elapsed=0;logs=0;phase=0;
+ active=true;paused=false;
+ $("terminal").innerHTML="";
+ $("sessionStatus").textContent="RUNNING";
+ $("bigStatus").textContent=scripts[scenario].name+" — RUNNING";
+ addLog("==========================================","muted");
+ addLog("ALPHAKING ZEROCRYPT CINEMATIC ENGINE","green");
+ addLog("SCENARIO: "+scripts[scenario].name,"yellow");
+ addLog("DURATION: 10 MINUTES / 600 SECONDS","blue");
+ addLog("MODE: FICTIONAL VISUAL SIMULATION","muted");
+ addLog("INITIALIZATION SUCCESSFUL.","green");
+ updateMonitor();
+ nextMessage();
+ timer=setInterval(tick,1000);
+}
+
+function pauseSimulation(){
+ if(!active||paused)return;
+ paused=true;
+ stopTimer();
+ $("sessionStatus").textContent="PAUSED";
+ $("bigStatus").textContent="SIMULATION PAUSED";
+ addLog("SESSION PAUSED BY OPERATOR.","yellow");
+}
+
+function resumeSimulation(){
+ if(!active||!paused)return;
+ paused=false;
+ $("sessionStatus").textContent="RUNNING";
+ $("bigStatus").textContent="SIMULATION RESUMED";
+ addLog("SESSION RESUMED.","green");
+ timer=setInterval(tick,1000);
+}
+
+function stopTimer(){
+ if(timer!==null){
+  clearInterval(timer);
+  timer=null;
+ }
+}
+
+function finishSimulation(){
+ stopTimer();
+ active=false;paused=false;
+ elapsed=TOTAL;
+ updateMonitor();
+ $("sessionStatus").textContent="COMPLETED";
+ $("bigStatus").textContent="10-MINUTE SIMULATION COMPLETED";
+ addLog("==========================================","muted");
+ addLog("SIMULATION COMPLETED SUCCESSFULLY.","green");
+ addLog("NO REAL EXTERNAL SYSTEM WAS ACCESSED.","blue");
+ addLog("ZEROCRYPT SESSION CLOSED.","green");
+}
+
+function resetSimulation(){
+ stopTimer();
+ active=false;paused=false;elapsed=0;logs=0;
+ $("terminal").innerHTML="";
+ $("sessionStatus").textContent="READY";
+ $("bigStatus").textContent="WAITING FOR COMMAND...";
+ $("countdown").textContent="10:00";
+ $("percent").textContent="0%";
+ $("bar").style.width="0%";
+ $("logCount").textContent="0";
+ addLog("SESSION RESET. READY FOR NEW SCENARIO.","muted");
+}
+
+function clearLogs(){
+ $("terminal").innerHTML="";
+ logs=0;
+ $("logCount").textContent="0";
+ addLog("DISPLAY CLEARED. SIMULATION STATE UNCHANGED.","muted");
+}
+
+function sendCustom(){
+ const value=$("customMessage").value.trim();
+ if(!value)return;
+ addLog("[CUSTOM SCENE] "+value,"yellow");
+ $("customMessage").value="";
+}
+
+updateMonitor();
+</script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZEROCRYPT Academy</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#020604;color:#00ff77;
+ font-family:monospace;padding-bottom:40px
+}
+header{
+ text-align:center;padding:25px 12px;
+ background:#06130c;border-bottom:1px solid #087b42
+}
+h1{text-shadow:0 0 15px #00ff77}
+.container{max-width:700px;margin:auto;padding:15px}
+.panel{
+ background:#06130c;border:1px solid #087b42;
+ border-radius:9px;padding:17px;margin:15px 0
+}
+button{
+ width:100%;padding:13px;margin:7px 0;
+ background:#00ff77;color:#001b0b;
+ border:0;border-radius:5px;font-weight:bold;
+ font-family:monospace
+}
+input{
+ width:100%;padding:13px;background:#000;
+ color:#00ff77;border:1px solid #087b42;
+ font-family:monospace
+}
+a{color:#00ff77}
+.output{
+ background:#000;padding:12px;
+ white-space:pre-wrap;line-height:1.8;
+ margin-top:10px;overflow-wrap:anywhere
+}
+.small{color:#80a990;font-size:12px}
+.lesson{border-bottom:1px solid #16452c;padding:12px 0}
+</style>
+</head>
+<body>
+<header>
+ <div>◆ ALPHAKING ◆</div>
+ <h1>ZEROCRYPT ACADEMY</h1>
+ <div class="small">CYBERSECURITY LEARNING DIVISION</div>
+</header>
+
+<div class="container">
+
+<div class="panel">
+ <h3>◈ STUDENT DASHBOARD</h3>
+ <p>STUDENT: ALPHAKING</p>
+ <p>PROGRAM: CYBERSECURITY FUNDAMENTALS</p>
+ <p id="progress">COMPLETED LESSONS: 0</p>
+ <p id="points">ACADEMY XP: 0</p>
+ <a href="index.html">← MAIN DASHBOARD</a>
+ <br><br>
+ <a href="operations.html">→ OPERATIONS CENTER</a>
+</div>
+
+<div class="panel">
+ <h3>◈ COURSE LIBRARY</h3>
+
+ <div class="lesson">
+ <b>01. Introduction to Cybersecurity</b>
+ <p class="small">Learn confidentiality, integrity and availability.</p>
+ <button onclick="lesson(1)">OPEN LESSON</button>
+ </div>
+
+ <div class="lesson">
+ <b>02. Networking Fundamentals</b>
+ <p class="small">Understand IP addresses, DNS, ports and protocols.</p>
+ <button onclick="lesson(2)">OPEN LESSON</button>
+ </div>
+
+ <div class="lesson">
+ <b>03. Web Security Fundamentals</b>
+ <p class="small">Learn HTTP, HTTPS, TLS and security headers.</p>
+ <button onclick="lesson(3)">OPEN LESSON</button>
+ </div>
+
+ <div class="lesson">
+ <b>04. Authentication and Password Security</b>
+ <p class="small">Understand passwords, hashing and MFA.</p>
+ <button onclick="lesson(4)">OPEN LESSON</button>
+ </div>
+
+ <div class="lesson">
+ <b>05. Vulnerability Management</b>
+ <p class="small">Understand risk identification and remediation.</p>
+ <button onclick="lesson(5)">OPEN LESSON</button>
+ </div>
+
+ <div class="lesson">
+ <b>06. Digital Forensics Fundamentals</b>
+ <p class="small">Learn evidence preservation and investigation principles.</p>
+ <button onclick="lesson(6)">OPEN LESSON</button>
+ </div>
+
+ <div id="lessonOutput" class="output">
+ Select a course to begin.
+ </div>
+</div>
+
+<div class="panel">
+ <h3>◈ KNOWLEDGE CHALLENGE</h3>
+ <p id="question">What does DNS do?</p>
+ <div id="answers"></div>
+ <div id="quizResult" class="output">Complete the challenge to earn XP.</div>
+ <button onclick="nextQuestion()">NEXT QUESTION</button>
+</div>
+
+<div class="panel">
+ <h3>◈ GLOSSARY</h3>
+ <input id="term" placeholder="Search: DNS, TLS, IP, Firewall...">
+ <button onclick="searchTerm()">SEARCH DEFINITION</button>
+ <div id="definition" class="output">Search for a cybersecurity term.</div>
+</div>
+
+<div class="panel">
+ <h3>◈ STUDY NOTES</h3>
+ <textarea id="notes" rows="6" style="
+ width:100%;background:#000;color:#00ff77;
+ border:1px solid #087b42;padding:12px;
+ font-family:monospace" placeholder="Write your cybersecurity notes..."></textarea>
+ <button onclick="saveNotes()">SAVE NOTES</button>
+ <div id="noteStatus" class="small"></div>
+</div>
+
+</div>
+
+<script>
+const lessons={
+ 1:{
+ title:"INTRODUCTION TO CYBERSECURITY",
+ text:"Cybersecurity protects computers, networks and information from unauthorized access and digital threats.\\n\\nTHE CIA TRIAD:\\n1. Confidentiality: Information is accessible only to authorized people.\\n2. Integrity: Information remains accurate and trustworthy.\\n3. Availability: Systems and data remain accessible when needed.\\n\\nEXAMPLE: A password helps protect confidentiality."
+ },
+ 2:{
+ title:"NETWORKING FUNDAMENTALS",
+ text:"A computer network connects devices so they can communicate.\\n\\nIP ADDRESS: Identifies a device or network interface.\\nDNS: Translates domain names into IP addresses.\\nPORT: Identifies a communication endpoint.\\nPROTOCOL: Rules governing communication.\\n\\nEXAMPLE: DNS helps a browser locate a website."
+ },
+ 3:{
+ title:"WEB SECURITY FUNDAMENTALS",
+ text:"HTTP is a protocol for web communication. HTTPS uses TLS to protect data in transit.\\n\\nTLS: Provides encryption and authentication.\\nSECURITY HEADERS: Help browsers enforce security policies.\\nCERTIFICATE: Helps authenticate a website's identity.\\n\\nAlways verify a website's domain and certificate."
+ },
+ 4:{
+ title:"AUTHENTICATION AND PASSWORD SECURITY",
+ text:"Authentication verifies the identity of a user.\\n\\nHASHING: Converts data into a fixed-length digest.\\nMFA: Uses multiple authentication factors.\\nPASSWORD MANAGER: Helps create and store unique passwords.\\n\\nNever reuse passwords across important accounts."
+ },
+ 5:{
+ title:"VULNERABILITY MANAGEMENT",
+ text:"A vulnerability is a weakness that could affect system security.\\n\\nIDENTIFY: Find potential weaknesses.\\nASSESS: Understand likelihood and impact.\\nPRIORITIZE: Address the most important risks.\\nREMEDIATE: Fix or reduce the weakness.\\nVERIFY: Confirm the fix works.\\n\\nOnly assess systems with authorization."
+ },
+ 6:{
+ title:"DIGITAL FORENSICS FUNDAMENTALS",
+ text:"Digital forensics involves identifying, preserving and examining digital evidence.\\n\\nPRESERVATION: Protect evidence from alteration.\\nDOCUMENTATION: Record actions and observations.\\nINTEGRITY: Use hashes to help verify evidence.\\nCHAIN OF CUSTODY: Record who handled evidence and when."
+ }
+};
+
+let completed=JSON.parse(localStorage.getItem("zcLessons")||"[]");
+let xp=Number(localStorage.getItem("zcXP")||0);
+
+function updateProgress(){
+ document.getElementById("progress").textContent=
+ "COMPLETED LESSONS: "+completed.length+"/6";
+ document.getElementById("points").textContent=
+ "ACADEMY XP: "+xp;
+}
+
+function lesson(id){
+ const item=lessons[id];
+ document.getElementById("lessonOutput").textContent=
+ item.title+"\\n================\\n"+item.text;
+ if(!completed.includes(id)){
+  completed.push(id);
+  xp+=50;
+  localStorage.setItem("zcLessons",JSON.stringify(completed));
+  localStorage.setItem("zcXP",xp);
+  updateProgress();
+ }
+}
+
+const questions=[
+ {q:"What does DNS do?",a:["Translates domain names into IP addresses","Encrypts passwords","Blocks all viruses"],c:0},
+ {q:"What does HTTPS use to protect data?",a:["FTP","TLS","HTML"],c:1},
+ {q:"What does MFA mean?",a:["Multiple File Access","Multi-Factor Authentication","Main Firewall Application"],c:1},
+ {q:"Which principle means information remains accurate?",a:["Integrity","Availability","Confidentiality"],c:0},
+ {q:"What should you do before testing a website?",a:["Guess its password","Obtain authorization","Disable its firewall"],c:1}
+];
+
+let qIndex=0;
+let answered=false;
+
+function renderQuestion(){
+ answered=false;
+ document.getElementById("question").textContent=
+ questions[qIndex].q;
+ const box=document.getElementById("answers");
+ box.innerHTML="";
+ questions[qIndex].a.forEach((a,i)=>{
+  const b=document.createElement("button");
+  b.textContent=a;
+  b.onclick=()=>answer(i);
+  box.appendChild(b);
+ });
+}
+
+function answer(i){
+ if(answered)return;
+ answered=true;
+ const correct=i===questions[qIndex].c;
+ if(correct){
+  xp+=20;
+  localStorage.setItem("zcXP",xp);
+  document.getElementById("quizResult").textContent=
+  "CORRECT! +20 XP";
+ }else{
+  document.getElementById("quizResult").textContent=
+  "NOT QUITE. REVIEW THE QUESTION AND TRY THE NEXT ONE.";
+ }
+ updateProgress();
+}
+
+function nextQuestion(){
+ qIndex=(qIndex+1)%questions.length;
+ document.getElementById("quizResult").textContent=
+ "NEW QUESTION LOADED.";
+ renderQuestion();
+}
+
+const glossary={
+ dns:"Domain Name System: translates domain names into IP addresses.",
+ tls:"Transport Layer Security: protects data in transit.",
+ ip:"Internet Protocol: provides addressing and routing for network communication.",
+ firewall:"A security control that filters network traffic according to rules.",
+ https:"HTTP secured using TLS.",
+ hashing:"A one-way transformation that produces a fixed-length digest.",
+ mfa:"Multi-Factor Authentication: requires more than one authentication factor."
+};
+
+function searchTerm(){
+ const key=document.getElementById("term").value.trim().toLowerCase();
+ document.getElementById("definition").textContent=
+ glossary[key]||"Term not found. Try DNS, TLS, IP, Firewall, HTTPS, Hashing or MFA.";
+}
+
+function saveNotes(){
+ localStorage.setItem("zcNotes",document.getElementById("notes").value);
+ document.getElementById("noteStatus").textContent="NOTES SAVED ON THIS DEVICE.";
+}
+
+document.getElementById("notes").value=
+ localStorage.getItem("zcNotes")||"";
+
+updateProgress();
+renderQuestion();
+</script>
+</body>
+</html>

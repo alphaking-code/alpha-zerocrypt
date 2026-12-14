@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALPHAKING ZEROCRYPT</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#020604;color:#00ff77;
+ font-family:monospace;overflow-x:hidden
+}
+#matrix{
+ position:fixed;inset:0;width:100%;height:100%;
+ opacity:.15;z-index:-1
+}
+#boot{
+ position:fixed;inset:0;background:#020604;
+ display:flex;flex-direction:column;
+ justify-content:center;align-items:center;
+ z-index:10;text-align:center;
+}
+#boot h1{font-size:28px;text-shadow:0 0 20px #00ff77}
+#boot p{color:#00ff77}
+#progress{width:220px;height:5px;background:#123;
+ margin-top:20px}
+#fill{height:100%;width:0;background:#00ff77}
+header{
+ text-align:center;padding:24px 10px;
+ border-bottom:1px solid #087b42;
+ background:#041009
+}
+header h1{font-size:26px;text-shadow:0 0 12px #00ff77}
+.small{font-size:11px;color:#80a990}
+.container{padding:15px;max-width:600px;margin:auto}
+.panel{
+ background:#06130c;border:1px solid #087b42;
+ border-radius:9px;padding:17px;margin:15px 0;
+ box-shadow:0 0 12px #003b1a
+}
+.panel h3{margin-top:0;color:#00ff77}
+.status{color:#8affb5;line-height:2}
+button{
+ width:100%;padding:13px;margin:6px 0;
+ background:#00ff77;color:#001b0b;
+ border:0;border-radius:4px;font-weight:bold;
+ font-family:monospace
+}
+button:active{background:#aaffcc}
+#output{
+ background:#000;border:1px solid #07552d;
+ padding:12px;min-height:150px;
+ white-space:pre-wrap;overflow-wrap:anywhere;
+ line-height:1.7;color:#00ff77;
+}
+.clock{font-size:25px;color:#fff}
+footer{text-align:center;padding:25px;color:#59876a}
+
+.website-input {
+ width:100%;padding:14px;background:#000;
+ border:1px solid #087b42;color:#00ff77;
+ border-radius:5px;font-family:monospace;
+ margin:10px 0;
+}
+.scan-result {
+ white-space:pre-wrap;overflow-wrap:anywhere;
+ line-height:1.8;color:#8affb5;
+ background:#000;padding:12px;
+ margin-top:12px;border:1px solid #087b42;
+}
+
+select.website-input{
+width:100%;padding:14px;background:#000;
+color:#00ff77;border:1px solid #087b42;
+font-family:monospace;border-radius:5px;
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="boot">
+ <h1>ALPHAKING</h1>
+ <h1>ZEROCRYPT</h1>
+ <p id="boottext">INITIALIZING CORE...</p>
+ <div id="progress"><div id="fill"></div></div>
+ <p class="small">DIGITAL SYSTEM STARTUP v2.0</p>
+</div>
+
+<header>
+ <div>◆ ALPHAKING ◆</div>
+ <h1>ZEROCRYPT</h1>
+ <div class="small">ADVANCED CYBER INTERFACE</div>
+</header>
+
+<div class="container">
+
+<div class="panel">
+ <h3>◈ LIVE DASHBOARD</h3>
+ <div class="clock" id="clock">00:00:00</div>
+ <p class="small" id="date"></p>
+ <div class="status">
+ ● CORE STATUS: ONLINE<br>
+ ● FIREWALL DEMO: ACTIVE<br>
+ ● ENVIRONMENT: SIMULATION
+ </div>
+</div>
+
+<div class="panel">
+ <h3>◈ CYBER TERMINAL</h3>
+ <div id="output">ALPHAKING ZEROCRYPT v2.0
+Welcome, AlphaKing.
+Type a command below.</div>
+ <button onclick="scan()">START VIRTUAL SCAN</button>
+ <button onclick="firewall()">CHECK FIREWALL</button>
+ <button onclick="matrixMode()">MATRIX MODE</button>
+ <button onclick="clearTerminal()">CLEAR TERMINAL</button>
+</div>
+
+
+<div class="panel">
+ <h3>◈ WEBSITE SECURITY SCANNER</h3>
+ <p class="small">PASSIVE URL SAFETY CHECK</p>
+ <input class="website-input" id="siteURL"
+ type="url" placeholder="https://example.com">
+ <button onclick="scanWebsite()">SCAN WEBSITE</button>
+ <div class="scan-result" id="scanResult">
+ Scanner ready. Enter a website URL.
+ </div>
+ <p class="small">
+ Local URL analysis only. No vulnerability testing or
+ external requests are performed.
+ </p>
+</div>
+
+<div class="panel" id="hackingLab">
+<h3>◈ ZEROCRYPT HACKING LAB</h3>
+<p class="small">AUTHORIZED TRAINING ENVIRONMENT</p>
+
+<select id="labChoice" class="website-input">
+<option value="network">Network Reconnaissance</option>
+<option value="vulnerability">Vulnerability Assessment</option>
+<option value="password">Password Security</option>
+<option value="firewall">Firewall Defense</option>
+</select>
+
+<button onclick="startLab()">START SIMULATION</button>
+<div class="scan-result" id="labOutput">
+ZEROCRYPT LAB READY.
+Choose a training scenario.
+</div>
+</div>
+
+<div class="panel" id="zeroV5">
+<h3>◈ MISSION CONTROL</h3>
+<p class="small">CYBERSECURITY TRAINING MISSIONS</p>
+<div id="xp">EXPERIENCE: 0 XP | LEVEL: 1</div>
+<div id="mission">
+MISSION 01: Identify the insecure website protocol.
+</div>
+<button onclick="missionAnswer(true)">HTTP is unencrypted</button>
+<button onclick="missionAnswer(false)">HTTPS is unencrypted</button>
+<div id="missionResult" class="scan-result">MISSION READY.</div>
+</div>
+
+<div class="panel">
+<h3>◈ ZEROCRYPT COMMAND TERMINAL</h3>
+<div id="commandLog" class="scan-result">ZEROCRYPT TERMINAL READY.</div>
+<input class="website-input" id="commandInput"
+placeholder="Enter help, status, scan-demo, clear">
+<button onclick="runCommand()">EXECUTE COMMAND</button>
+</div>
+
+<div class="panel">
+<h3>◈ DIGITAL INTELLIGENCE</h3>
+<div id="intel" class="scan-result">
+No intelligence report selected.
+</div>
+<button onclick="intelReport()">GENERATE DEMO REPORT</button>
+</div>
+
+<div class="panel">
+<h3>◈ ACHIEVEMENTS</h3>
+<div id="achievements" class="scan-result">
+BEGIN YOUR TRAINING TO UNLOCK ACHIEVEMENTS.
+</div>
+</div>
+
+<div class="panel">
+<h3>◈ SYSTEM SETTINGS</h3>
+<button onclick="toggleMatrix()">TOGGLE MATRIX BACKGROUND</button>
+<button onclick="changeTheme()">CHANGE GREEN / BLUE THEME</button>
+<button onclick="showAbout()">ABOUT ZEROCRYPT</button>
+</div>
+
+<div class="panel">
+ <h3>◈ OPERATIONS CENTER</h3>
+ <p>Enter your dedicated cybersecurity workspace.</p>
+ <a href="operations.html" style="
+ display:block;text-align:center;padding:15px;
+ background:#00ff77;color:#001b0b;
+ text-decoration:none;font-weight:bold;border-radius:5px">
+ OPEN ZEROCRYPT OPERATIONS CENTER →
+ </a>
+</div>
+
+<div class="panel">
+ <h3>◈ DEVELOPER PROFILE</h3>
+ <p>IDENTITY: ALPHAKING</p>
+ <p>PROJECT: ZEROCRYPT</p>
+ <p>VERSION: 2.0</p>
+ <p>MISSION: LEARN. BUILD. INNOVATE.</p>
+</div>
+
+</div>
+
+<footer>
+WE DON'T COMPETE. WE DOMINATE.<br><br>
+ALPHAKING ZEROCRYPT © 2026
+</footer>
+
+<script>
+const output=document.getElementById("output");
+
+function write(t){
+ output.textContent+="\n"+t;
+ output.scrollTop=output.scrollHeight;
+}
+
+function scan(){
+ write("root@zerocrypt:~# virtual-scan");
+ write("[+] Initializing simulation...");
+ setTimeout(()=>write("[+] Checking demo network..."),700);
+ setTimeout(()=>write("[+] Analysis complete."),1400);
+ setTimeout(()=>write("[+] No external systems accessed."),1900);
+}
+
+function firewall(){
+ write("root@zerocrypt:~# firewall-status");
+ write("[+] Demo firewall: ACTIVE");
+ write("[+] Security environment: NORMAL");
+}
+
+function matrixMode(){
+ write("root@zerocrypt:~# matrix");
+ write("MATRIX MODE ACTIVATED");
+ write(Array.from({length:7},()=>Array.from(
+ {length:32},()=>Math.random()>.5?"1":"0"
+ ).join("")).join("\n"));
+}
+
+function clearTerminal(){
+ output.textContent="Terminal cleared.\nALPHAKING ZEROCRYPT ready.";
+}
+
+function updateClock(){
+ const now=new Date();
+ document.getElementById("clock").textContent=
+ now.toLocaleTimeString();
+ document.getElementById("date").textContent=
+ now.toDateString();
+}
+setInterval(updateClock,1000);
+updateClock();
+
+// Startup animation
+let progress=0;
+const startup=setInterval(()=>{
+ progress+=2;
+ document.getElementById("fill").style.width=progress+"%";
+ if(progress>=100){
+  clearInterval(startup);
+  document.getElementById("boottext").textContent="SYSTEM ONLINE";
+  setTimeout(()=>{
+   document.getElementById("boot").style.display="none";
+  },600);
+ }
+},40);
+
+// Matrix background
+const canvas=document.getElementById("matrix");
+const ctx=canvas.getContext("2d");
+let drops=[];
+function resize(){
+ canvas.width=window.innerWidth;
+ canvas.height=window.innerHeight;
+ drops=Array(Math.floor(canvas.width/16)).fill(1);
+}
+resize();
+window.addEventListener("resize",resize);
+function draw(){
+ ctx.fillStyle="rgba(2,6,4,0.09)";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle="#00ff77";
+ ctx.font="15px monospace";
+ drops.forEach((y,i)=>{
+  ctx.fillText(Math.random()>.5?"1":"0",i*16,y*16);
+  if(y*16>canvas.height && Math.random()>.97)drops[i]=0;
+  drops[i]++;
+ });
+}
+setInterval(draw,65);
+
+function scanWebsite(){
+ const field=document.getElementById("siteURL");
+ const result=document.getElementById("scanResult");
+ const raw=field.value.trim();
+
+ result.textContent="INITIALIZING SAFE URL CHECK...";
+
+ if(!raw){
+  result.textContent="ERROR: Enter a website URL.";
+  return;
+ }
+
+ let u;
+ try{
+  u=new URL(raw);
+ }catch(e){
+  result.textContent="INVALID URL. Include a valid domain.";
+  return;
+ }
+
+ if(!["http:","https:"].includes(u.protocol)){
+  result.textContent="UNSUPPORTED URL PROTOCOL.";
+  return;
+ }
+
+ const host=u.hostname.toLowerCase();
+ const checks=[];
+ const warnings=[];
+
+ checks.push("Domain: "+host);
+ checks.push("Protocol: "+u.protocol);
+
+ if(u.protocol==="https:"){
+  checks.push("[PASS] HTTPS is enabled in the URL.");
+ }else{
+  warnings.push("[WARNING] HTTP is not encrypted.");
+ }
+
+ if(u.username || u.password){
+  warnings.push("[WARNING] URL contains embedded credentials.");
+ }
+
+ if(host==="localhost" || host.endsWith(".localhost") ||
+ host.endsWith(".local")){
+  warnings.push("[WARNING] Local address detected.");
+ }
+
+ const privateIP=/^(10\.|127\.|192\.168\.|169\.254\.|172\.(1[6-9]|2[0-9]|3[01])\.)/;
+ if(privateIP.test(host)){
+  warnings.push("[WARNING] Private or local IPv4 address.");
+ }
+
+ if(host.startsWith("xn--") || host.includes(".xn--")){
+  warnings.push("[WARNING] Internationalized domain detected. Verify carefully.");
+ }
+
+ if(raw.length>200){
+  warnings.push("[WARNING] Unusually long URL.");
+ }
+
+ if(/%00|%0d|%0a/i.test(raw)){
+  warnings.push("[WARNING] Suspicious encoded characters.");
+ }
+
+ if(!warnings.length){
+  checks.push("[PASS] No basic URL warning detected.");
+ }
+
+ result.textContent=
+ "ALPHAKING ZEROCRYPT\n"+
+ "WEBSITE URL ANALYSIS\n"+
+ "========================\n"+
+ checks.join("\n")+"\n\n"+
+ "WARNINGS\n"+
+ (warnings.length?warnings.join("\n"):"No basic URL warnings.")+
+ "\n\nRECOMMENDATION\n"+
+ "Verify the domain owner and certificate in your browser.\n"+
+ "This is not a vulnerability or malware scan.";
+}
+
+function startLab(){
+ const choice=document.getElementById("labChoice").value;
+ const out=document.getElementById("labOutput");
+ const scenarios={
+ network:[
+ "INITIALIZING FICTIONAL NETWORK...",
+ "DISCOVERING DEMONSTRATION HOSTS...",
+ "HOST ALPHA: ONLINE",
+ "HOST BETA: ONLINE",
+ "SIMULATION COMPLETE."
+ ],
+ vulnerability:[
+ "STARTING FICTIONAL ASSESSMENT...",
+ "CHECKING SAMPLE CONFIGURATION...",
+ "FINDING: OUTDATED SOFTWARE",
+ "RECOMMENDATION: APPLY SECURITY UPDATES",
+ "ASSESSMENT COMPLETE."
+ ],
+ password:[
+ "STARTING PASSWORD SECURITY LAB...",
+ "CHECKING SAMPLE PASSWORD...",
+ "WEAK PASSWORD: LOW ENTROPY",
+ "RECOMMENDATION: USE A LONG UNIQUE PASSPHRASE",
+ "ENABLE MULTI-FACTOR AUTHENTICATION."
+ ],
+ firewall:[
+ "STARTING FIREWALL SIMULATION...",
+ "SUSPICIOUS DEMO REQUEST DETECTED",
+ "DEFENSE RULE ACTIVATED",
+ "DEMO REQUEST BLOCKED",
+ "FIREWALL DEFENSE SUCCESSFUL."
+ ]
+ };
+
+ let lines=scenarios[choice];
+ out.textContent="ALPHAKING ZEROCRYPT LAB\n";
+ let i=0;
+ let timer=setInterval(()=>{
+  if(i>=lines.length){
+   clearInterval(timer);
+   out.textContent+="\nSIMULATION FINISHED. NO REAL SYSTEM ACCESSED.";
+   return;
+  }
+  out.textContent+="\n[+] "+lines[i++];
+ },650);
+}
+
+let zeroXP=0;
+let zeroLevel=1;
+let matrixOn=true;
+let blueTheme=false;
+let missionDone=false;
+
+function missionAnswer(correct){
+ const r=document.getElementById("missionResult");
+ if(missionDone){
+  r.textContent="MISSION ALREADY COMPLETED.";
+  return;
+ }
+ if(correct){
+  zeroXP+=100;
+  missionDone=true;
+  r.textContent="MISSION COMPLETED! +100 XP";
+  document.getElementById("mission").textContent=
+  "MISSION COMPLETE: HTTP AND HTTPS";
+  if(zeroXP>=100)zeroLevel=2;
+  document.getElementById("xp").textContent=
+  "EXPERIENCE: "+zeroXP+" XP | LEVEL: "+zeroLevel;
+  document.getElementById("achievements").textContent=
+  "UNLOCKED: FIRST SECURITY MISSION";
+ }else{
+  r.textContent="INCORRECT. REVIEW HTTP AND HTTPS.";
+ }
+}
+
+function runCommand(){
+ const input=document.getElementById("commandInput");
+ const log=document.getElementById("commandLog");
+ const cmd=input.value.trim().toLowerCase();
+ const commands={
+ help:"COMMANDS: help, status, scan-demo, about, clear",
+ status:"CORE ONLINE | LAB ACTIVE | MODE SIMULATION",
+ "scan-demo":"DEMO SCAN COMPLETE. NO EXTERNAL SYSTEM ACCESSED.",
+ about:"ALPHAKING ZEROCRYPT CYBERSECURITY LEARNING APP.",
+ };
+ if(cmd==="clear"){
+  log.textContent="TERMINAL CLEARED.";
+ }else{
+  log.textContent+="\nroot@zerocrypt:~# "+cmd+
+  "\n"+(commands[cmd]||"UNKNOWN COMMAND. TYPE help.");
+ }
+ input.value="";
+}
+
+function intelReport(){
+ document.getElementById("intel").textContent=
+ "ZEROCRYPT DIGITAL INTELLIGENCE REPORT\n"+
+ "==============================\n"+
+ "REPORT: DEMONSTRATION 001\n"+
+ "THREAT LEVEL: LOW (FICTIONAL)\n"+
+ "OBSERVATION: SAMPLE WEBSITE USES HTTP\n"+
+ "RECOMMENDATION: USE HTTPS\n"+
+ "STATUS: TRAINING REPORT ONLY.";
+}
+
+function toggleMatrix(){
+ matrixOn=!matrixOn;
+ document.getElementById("matrix").style.display=
+ matrixOn?"block":"none";
+}
+
+function changeTheme(){
+ blueTheme=!blueTheme;
+ document.body.style.color=
+ blueTheme?"#39bfff":"#00ff77";
+ document.getElementById("matrix").style.opacity=
+ blueTheme?".25":".15";
+}
+
+function showAbout(){
+ alert("ALPHAKING ZEROCRYPT\nVersion 5.0\nCybersecurity Learning Environment\nCreated by ALPHAKING.");
+}
+</script>
+
+<div class="panel">
+<h3>◈ ZEROCRYPT ACADEMY</h3>
+<p>Learn networking, cybersecurity and digital investigation.</p>
+<a href="academy.html" style="
+display:block;text-align:center;padding:14px;
+background:#00ff77;color:#001b0b;
+text-decoration:none;font-weight:bold;border-radius:5px">
+OPEN ZEROCRYPT ACADEMY →
+</a>
+</div>
+
+</body>
+</html>

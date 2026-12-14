@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZEROCRYPT Operations Center</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#020604;color:#00ff77;
+ font-family:monospace;padding-bottom:40px
+}
+header{
+ padding:25px 15px;text-align:center;
+ background:#06130c;border-bottom:1px solid #00ff77
+}
+h1{text-shadow:0 0 15px #00ff77}
+.container{max-width:650px;margin:auto;padding:15px}
+.panel{
+ background:#06130c;border:1px solid #087b42;
+ border-radius:9px;padding:17px;margin:15px 0;
+ box-shadow:0 0 12px #003b1a
+}
+button,.link{
+ display:block;width:100%;padding:14px;
+ margin:10px 0;background:#00ff77;
+ color:#001b0b;border:0;border-radius:5px;
+ font-weight:bold;font-family:monospace;
+ text-decoration:none;text-align:center
+}
+input{
+ width:100%;padding:13px;background:#000;
+ border:1px solid #087b42;color:#00ff77;
+ margin:10px 0;font-family:monospace
+}
+.output{
+ background:#000;padding:12px;
+ white-space:pre-wrap;overflow-wrap:anywhere;
+ line-height:1.7;min-height:70px
+}
+.small{color:#80a990;font-size:12px}
+a.external{color:#70ffab}
+</style>
+</head>
+<body>
+
+<header>
+<div>◆ ALPHAKING ◆</div>
+<h1>OPERATIONS CENTER</h1>
+<div class="small">ZEROCRYPT SECURITY WORKSPACE v1.0</div>
+</header>
+
+<div class="container">
+
+<div class="panel">
+<h3>◈ COMMAND CENTER</h3>
+<p>CORE: ONLINE</p>
+<p>MODE: AUTHORIZED SECURITY LEARNING</p>
+<p>WORKSPACE: ACTIVE</p>
+<a class="link" href="index.html">← RETURN TO MAIN DASHBOARD</a>
+</div>
+
+<div class="panel">
+<h3>◈ AUTHORIZED TARGET WORKSPACE</h3>
+<p class="small">Enter a website you own or have permission to assess.</p>
+<input id="target" placeholder="https://your-authorized-domain.com">
+<label class="small">
+<input type="checkbox" id="permission" style="width:auto">
+I have permission to assess this website.
+</label>
+<button onclick="analyze()">ANALYZE URL</button>
+<div class="output" id="targetResult">Workspace ready.</div>
+</div>
+
+<div class="panel">
+<h3>◈ CYBER TRAINING LAB</h3>
+<p>Practise cybersecurity in controlled environments.</p>
+<a class="link" href="https://portswigger.net/web-security"
+target="_blank" rel="noopener">PORTSWIGGER WEB SECURITY ACADEMY</a>
+<a class="link" href="https://owasp.org/www-project-juice-shop/"
+target="_blank" rel="noopener">OWASP JUICE SHOP</a>
+<a class="link" href="https://overthewire.org/wargames/"
+target="_blank" rel="noopener">OVERTHEWIRE WARGAMES</a>
+</div>
+
+<div class="panel">
+<h3>◈ SECURITY TOOLKIT</h3>
+<button onclick="showTool('DNS','DNS translates domain names into IP addresses.')">DNS EXPLORER</button>
+<button onclick="showTool('HTTPS','HTTPS protects data in transit using TLS.')">HTTPS LEARNING</button>
+<button onclick="showTool('HEADERS','Security headers help browsers enforce protections.')">SECURITY HEADERS</button>
+<div class="output" id="toolResult">Select a learning module.</div>
+</div>
+
+<div class="panel">
+<h3>◈ REPORT CENTER</h3>
+<div class="output" id="report">No reports generated yet.</div>
+<button onclick="saveReport()">SAVE TRAINING REPORT</button>
+</div>
+
+</div>
+
+<script>
+let lastReport="";
+
+function analyze(){
+ const value=document.getElementById("target").value.trim();
+ const permission=document.getElementById("permission").checked;
+ const out=document.getElementById("targetResult");
+
+ if(!permission){
+  out.textContent="Please confirm you have permission before proceeding.";
+  return;
+ }
+
+ let u;
+ try{u=new URL(value)}
+ catch(e){
+  out.textContent="Invalid website URL.";
+  return;
+ }
+
+ if(!["http:","https:"].includes(u.protocol)){
+  out.textContent="Unsupported URL protocol.";
+  return;
+ }
+
+ const findings=[
+  "ZEROCRYPT URL ANALYSIS",
+  "======================",
+  "Domain: "+u.hostname,
+  "Protocol: "+u.protocol,
+  "HTTPS: "+(u.protocol==="https:"?"URL uses HTTPS":"URL uses HTTP"),
+  "Credentials embedded: "+(u.username||u.password?"YES":"NO"),
+  "",
+  "This is a local URL inspection only.",
+  "No external connection or vulnerability test was performed."
+ ];
+
+ lastReport=findings.join("\n");
+ out.textContent=lastReport;
+}
+
+function showTool(name,description){
+ document.getElementById("toolResult").textContent=
+ "MODULE: "+name+"\n\n"+description+
+ "\n\nTRAINING MODULE READY.";
+}
+
+function saveReport(){
+ if(!lastReport){
+  alert("Run a URL analysis first.");
+  return;
+ }
+ const blob=new Blob([lastReport],{type:"text/plain"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="ZEROCRYPT-report.txt";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+</script>
+
+
+<div class="panel">
+<h3>◈ ZEROCRYPT ACADEMY</h3>
+<p>Learn networking, cybersecurity and digital investigation.</p>
+<a href="academy.html" style="
+display:block;text-align:center;padding:14px;
+background:#00ff77;color:#001b0b;
+text-decoration:none;font-weight:bold;border-radius:5px">
+OPEN ZEROCRYPT ACADEMY →
+</a>
+</div>
+
+</body>
+</html>
